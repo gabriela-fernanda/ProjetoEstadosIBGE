@@ -1,4 +1,5 @@
-﻿using ProjetoEstadosIBGE.Application.Estados.Service;
+﻿using Microsoft.Extensions.Caching.Distributed;
+using ProjetoEstadosIBGE.Application.Estados.Service;
 using ProjetoEstadosIBGE.Application.Estados.Service.Contracts;
 using System;
 using System.Collections.Generic;

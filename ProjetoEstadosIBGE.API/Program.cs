@@ -14,12 +14,20 @@ builder.Services.AddControllers();
 builder.Services.AddSingleton<DapperContext>();
 
 builder.Services.AddScoped<IUfWriteRepository, UfWriteRepository>();
+builder.Services.AddScoped<IEstadosCacheService, EstadosCacheService>();
+
 
 builder.Services.AddHttpClient<IIBGEService, IBGEService>(client =>
     client.BaseAddress = new Uri("https://servicodados.ibge.gov.br/api/v1/localidades/"));
 
 builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(typeof(ListarEstadosQueryHandler).Assembly));
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = "localhost:6379";
+});
+
 
 var app = builder.Build();
 
