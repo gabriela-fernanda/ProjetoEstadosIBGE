@@ -1,0 +1,127 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: projeto-estados
+---
+# Redis deployment
+apiVersion: apps/v1
+kind: Deployment # deployment é como um gerente que garante que o pod esteja rodando
+metadata:
+  name: redis # nome do deployment
+  namespace: projeto-estados
+spec:
+  replicas: 1 # quero apenas 1 pod de Redis
+  selector:
+    matchLabels:
+      app: redis # seleciona o pod com label "app: redis"
+  template: # modelo do pod que o Deployment vai criar
+    metadata:
+      labels:
+        app: redis # label do pod, tem que combinar com o selector acima
+    spec:
+      containers: # lista de containers dentro do pod
+        - name: redis # nome do container
+          image: redis:alpine # qual imagem usar (redis oficial, versão leve)
+          ports:
+            - containerPort: 6379 # porta interna do Redis dentro do pod
+---
+# Redis service
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: projeto-estados
+spec:
+  ports:
+    - port: 6379 # porta que o Service vai expor dentro do cluster
+  selector:
+    app: redis # liga este Service ao pod certo pelo label
+---
+# Sql server deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sqlserver
+  namespace: projeto-estados
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sqlserver
+  template:
+    metadata:
+      labels:
+        app: sqlserver
+    spec:
+      containers:
+        - name: sqlserver
+          image: mcr.microsoft.com/mssql/server:2022-latest # imagem oficial do SQL Server
+          env:
+            - name: ACCEPT_EULA
+              value: "Y" # aceita a licença
+            - name: MSSQL_SA_PASSWORD
+              value: "SqlServer@2022" # Use o nome de env padrão do SQL 2022
+            - name: MSSQL_PID
+              value: "Developer" # edição de desenvolvimento
+          ports:
+            - containerPort: 1433 # porta padrão do SQL Server
+---
+# Sql server service
+apiVersion: v1
+kind: Service
+metadata:
+  name: sqlserver
+  namespace: projeto-estados
+spec:
+  ports:
+    - port: 1433
+  selector:
+    app: sqlserver
+---
+# Api deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: projeto-estados-api
+  namespace: projeto-estados
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: projeto-estados-api
+  template:
+    metadata:
+      labels:
+        app: projeto-estados-api
+    spec:
+      containers:
+        - name: api
+          image: projeto-estados-api:v1 # imagem construida com dockerfile
+          imagePullPolicy: IfNotPresent # só baixa se não tiver local
+          ports:
+            - containerPort: 80 # porta da API
+          env:
+            # No .NET, use dois underlines __ para representar seções do appsettings
+            - name: RedisCache__ConnectionString
+              value: "redis:6379" # endereço do Redis
+            - name: RedisCache__AbsoluteExpirationSeconds
+              value: "3600" # tempo de expiração 
+            - name: RedisCache__SlidingExpirationSeconds
+              value: "1200" # tempo de expiração 
+            - name: ConnectionStrings__DefaultConnection
+              value: "Server=sqlserver;Database=ProjetoEstadosIBGE;User Id=sa;Password=SqlServer@2022;TrustServerCertificate=True;"
+---
+# Api service
+apiVersion: v1
+kind: Service
+metadata:
+  name: projeto-estados-api-svc
+  namespace: projeto-estados
+spec:
+  type: NodePort
+  selector:
+    app: projeto-estados-api
+  ports:
+    - port: 80  # porta que o Service usa dentro do cluster.
+      targetPort: 80 # porta do pod que a API escuta.
+      nodePort: 30080 # porta externa pra acessar do navegador

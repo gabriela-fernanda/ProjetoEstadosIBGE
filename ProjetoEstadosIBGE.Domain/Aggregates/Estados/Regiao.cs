@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ProjetoEstadosIBGE.Domain.Aggregates.Estados
+﻿namespace ProjetoEstadosIBGE.Domain.Aggregates.Estados
 {
     public class Regiao
     {

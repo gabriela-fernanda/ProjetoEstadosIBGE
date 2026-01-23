@@ -1,13 +1,6 @@
-﻿using Microsoft.Extensions.Caching.Distributed;
-using ProjetoEstadosIBGE.Application.Estados.Service;
+﻿using ProjetoEstadosIBGE.Application.Estados.Service;
 using ProjetoEstadosIBGE.Application.Estados.Service.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace ProjetoEstadosIBGE.Infra.Services
 {

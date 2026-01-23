@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ProjetoEstadosIBGE.Application.Estados.Service.Contracts
+﻿namespace ProjetoEstadosIBGE.Application.Estados.Service.Contracts
 {
     // representa os dados que vêm da api do ibge
     public class EstadoFromIBGE

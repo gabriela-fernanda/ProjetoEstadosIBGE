@@ -1,11 +1,13 @@
 using ProjetoEstadosIBGE.Application.Estados.Queries;
 using ProjetoEstadosIBGE.Application.Estados.Service;
+using ProjetoEstadosIBGE.Configuration.Redis;
 using ProjetoEstadosIBGE.Domain.Interfaces;
 using ProjetoEstadosIBGE.Infra.Contexts;
 using ProjetoEstadosIBGE.Infra.Repositories;
 using ProjetoEstadosIBGE.Infra.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
 
 // Add services to the container.
 
@@ -25,9 +27,13 @@ builder.Services.AddMediatR(cfg =>
 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = "localhost:6379";
+    options.Configuration =
+        builder.Configuration.GetValue<string>("RedisCache:ConnectionString");
 });
 
+
+builder.Services.Configure<RedisCacheSettings>(
+    builder.Configuration.GetSection("RedisCache"));
 
 var app = builder.Build();
 

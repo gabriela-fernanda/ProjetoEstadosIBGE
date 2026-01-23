@@ -1,11 +1,6 @@
 ﻿using MediatR;
 using ProjetoEstadosIBGE.Domain.Aggregates.Estados;
 using ProjetoEstadosIBGE.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ProjetoEstadosIBGE.Application.Estados.Commands
 {

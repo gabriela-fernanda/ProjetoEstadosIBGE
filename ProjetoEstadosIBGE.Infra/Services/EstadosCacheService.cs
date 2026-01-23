@@ -1,12 +1,9 @@
 ﻿using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Options;
 using ProjetoEstadosIBGE.Application.Estados.Service;
 using ProjetoEstadosIBGE.Application.Estados.Service.Contracts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using ProjetoEstadosIBGE.Configuration.Redis;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace ProjetoEstadosIBGE.Infra.Services
 {
@@ -17,13 +14,16 @@ namespace ProjetoEstadosIBGE.Infra.Services
         private readonly IDistributedCache _cache;
 
         private readonly DistributedCacheEntryOptions _options;
-        public EstadosCacheService(IDistributedCache cache)
+        public EstadosCacheService(IDistributedCache cache, IOptions<RedisCacheSettings> redisOptions)
         {
             _cache = cache;
+
+            var config = redisOptions.Value;
+
             _options = new DistributedCacheEntryOptions
             {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(3600),
-                SlidingExpiration = TimeSpan.FromSeconds(1200)
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(config.AbsoluteExpirationSeconds),
+                SlidingExpiration = TimeSpan.FromSeconds(config.SlidingExpirationSeconds)
             };
         }
 

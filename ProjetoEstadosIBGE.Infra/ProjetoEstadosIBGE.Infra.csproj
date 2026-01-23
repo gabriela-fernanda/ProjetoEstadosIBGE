@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ProjetoEstadosIBGE.Application\ProjetoEstadosIBGE.Application.csproj" />
+    <ProjectReference Include="..\ProjetoEstadosIBGE.Configuration\ProjetoEstadosIBGE.Configuration.csproj" />
   </ItemGroup>
 
 </Project>

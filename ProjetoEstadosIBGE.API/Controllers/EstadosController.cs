@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProjetoEstadosIBGE.Application.Estados.Commands;
 using ProjetoEstadosIBGE.Application.Estados.Queries;
