@@ -7,35 +7,43 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment # deployment é como um gerente que garante que o pod esteja rodando
 metadata:
-  name: redis # nome do deployment
+  name: redis-stack # nome do deployment
   namespace: projeto-estados
 spec:
   replicas: 1 # quero apenas 1 pod de Redis
   selector:
     matchLabels:
-      app: redis # seleciona o pod com label "app: redis"
+      app: redis-stack # seleciona o pod com label "app: redis"
   template: # modelo do pod que o Deployment vai criar
     metadata:
       labels:
-        app: redis # label do pod, tem que combinar com o selector acima
+        app: redis-stack # label do pod, tem que combinar com o selector acima
     spec:
       containers: # lista de containers dentro do pod
-        - name: redis # nome do container
-          image: redis:alpine # qual imagem usar (redis oficial, versão leve)
+        - name: redis-stack # nome do container
+          image: redis/redis-stack:latest # qual imagem usar (redis oficial, versão leve)
           ports:
             - containerPort: 6379 # porta interna do Redis dentro do pod
+            - containerPort: 8001 # porta do RedisStack
 ---
 # Redis service
 apiVersion: v1
 kind: Service
 metadata:
-  name: redis
+  name: redis-stack
   namespace: projeto-estados
 spec:
-  ports:
-    - port: 6379 # porta que o Service vai expor dentro do cluster
+  type: NodePort # expõe o serviço fora do cluster (nodePort)
   selector:
-    app: redis # liga este Service ao pod certo pelo label
+    app: redis-stack
+  ports:
+    - name: redis
+      port: 6379 # porta interna do serviço
+      targetPort: 6379 # porta do pod
+    - name: redis-stack-ui
+      port: 8001 # porta interna do serviço
+      targetPort: 8001 # porta do pod
+      nodePort: 30001 # porta externa para acessar o RedisStack UI
 ---
 # Sql server deployment
 apiVersion: apps/v1
@@ -103,7 +111,7 @@ spec:
           env:
             # No .NET, use dois underlines __ para representar seções do appsettings
             - name: RedisCache__ConnectionString
-              value: "redis:6379" # endereço do Redis
+              value: "redis-stack:6379" # endereço do Redis
             - name: RedisCache__AbsoluteExpirationSeconds
               value: "3600" # tempo de expiração 
             - name: RedisCache__SlidingExpirationSeconds
